@@ -1,0 +1,232 @@
+import React, { useContext } from "react";
+import { userDataContext } from "../context/UserContext";
+import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { useState } from "react";
+import { useRef } from "react";
+import axios from "axios";
+import aiImg from "../assets/AI.gif"
+import userImg from "../assets/User.gif"
+
+
+
+const Home = () => {
+  const { userData, serverUrl, setUserData, getGeminiResponse } =
+    useContext(userDataContext);
+  const navigate = useNavigate();
+  const [listening, setListening] = useState(false);
+  const [userText,setUserText] = useState("")
+  const [aiText,setAiText] = useState("")
+  const isSpeakingRef = useRef(false);
+  const recognitionRef = useRef(null);
+  const isRecognizingRef = useRef(false);
+  const synth = window.speechSynthesis;
+
+  const handleLogOut = async () => {
+    try {
+      const result = await axios.get(`${serverUrl}/api/auth/logout`, {
+        withCredentials: true,
+      });
+      setUserData(null);
+      navigate("/signin");
+    } catch (error) {
+      setUserData(null);
+      console.log(error);
+    }
+  };
+
+  const startRecognition = () => {
+    try {
+      recognitionRef.current?.start();
+      setListening(true);
+    } catch (error) {
+      if (!error.message.includes("start")) {
+        console.error("Recognition error:", error);
+      }
+    }
+  };
+
+  const speakText = (text) => {
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang ='hi-IN';
+    const voices =window.speechSynthesis.getVoices()
+    const hindiVoice = voices.find(v=> v.lang === 'hi-IN');
+    if(hindiVoice){
+      utterance.voice = hindiVoice;
+    }
+
+    isSpeakingRef.current=true
+    utterance.onend =()=>{
+      setAiText("")
+      isSpeakingRef.current=false
+      startRecognition()
+      
+    }
+    synth.speak(utterance)
+   
+  }
+    const handleCommand = (data) => {
+      const { type, userInput, response } = data;
+      speakText(response);
+
+      if (type === "google-search") {
+        const query = encodeURIComponent(userInput);
+        window.open(`https://www.google.com/search?q=${query}`, "_blank");
+      }
+      if (type === "calculator-open") {
+        window.open(`https://www.google.com/search?q=calculator`, "_blank");
+      }
+      if (type === "instagram-open") {
+        window.open(`https://www.instagram.com/`, "_blank");
+      }
+      if (type === "facebook-open") {
+        window.open(`https://www.facebook.com/`, "_blank");
+      }
+      if (type === "weather-show") {
+        window.open(`https://www.google.com/search?q=weather`, "_blank");
+      }
+
+      if (type === "youtube-search" || type === "youtube-play") {
+        const query = encodeURIComponent(userInput);
+        window.open(
+          `https://www.youtube.com/results?search_query=${query}`,
+          "_blank"
+        );
+      }
+    };
+
+  
+
+    
+
+  useEffect(() => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true,
+    recognition.lang = "en-US"
+
+    recognitionRef.current = recognition;
+
+
+const safeRecognition = () => {
+      if (!isSpeakingRef.current && !isRecognizingRef.current) {
+        try {
+          recognition.start();
+          console.log("Recognition requested to Start");
+        } catch (error) {
+          if (error.name !== "InvalidStateError") {
+            console.error("Start error:", error);
+          }
+        }
+      }
+    };
+
+    
+
+    recognition.onstart = () => {
+      console.log("Recognition started")
+      isRecognizingRef.current = true;
+      setListening(true);
+    };
+
+    recognition.onend = () => {
+      console.log("Recognition ended");
+      isRecognizingRef.current = false;
+      setListening(false);
+
+      if(!isSpeakingRef.current){
+        setTimeout(()=>{
+          safeRecognition()
+        },1000);
+      }
+    };
+
+    recognition.onerror = (event) => {
+      console.warn("Recognition error:", event.error);
+      isRecognizingRef.current = false;
+      setListening(false);
+      if (event.error !== "aborted" && !isSpeakingRef.current) {
+        setTimeout(() => {
+          safeRecognition();
+        }, 1000);
+      }
+    };
+
+    recognition.onresult = async (e) => {
+      const transcript = e.results[e.results.length - 1][0].transcript.trim();
+      console.log("heard:" + transcript);
+
+      if (
+        transcript.toLowerCase().includes(userData.assistantName.toLowerCase())
+      ) {
+        setUserText(transcript)
+        recognition.stop()
+        isRecognizingRef.current=false
+        setListening(false)
+        const data = await getGeminiResponse(transcript);
+        console.log(data);
+        handleCommand(data);
+        setAiText(data.response)
+        setUserText("")
+      }
+    };
+    const fallback = setInterval(() => {
+      if (!isSpeakingRef.current && !isRecognizingRef.current) {
+        safeRecognition();
+      }
+    }, 10000)
+    safeRecognition()
+    return () => {
+      recognition.stop()
+      setListening(false)
+      isRecognizingRef.current = false;
+      clearInterval(fallback);
+    };
+  }, []);
+
+  return (
+    <div
+      className="w-full h-[100vh] bg-gradient-to-t from-[#030326] to-[#02023d]
+    flex justify-center items-center flex-col gap-[15px]"
+    >
+      <button
+        className="min-w-[150px] h-[60px] mt-[30px] text-black
+    font-semibold absolute hidden lg:block top-[20px] right-[20px] bg-white rounded-full text-[19px]"
+        onClick={handleLogOut}
+      >
+        Log Out{" "}
+      </button>
+
+      <button
+        className="min-w-[150px] h-[60px] mt-[30px] text-black
+    font-semibold absolute hidden lg:block top-[100px] right-[20px] bg-white rounded-full text-[19px] px-[20px] py-[10px]"
+        onClick={() => navigate("/customize")}
+      >
+        Customize your Assistant
+      </button>
+
+      <div
+        className="w-[300px] h-[400px] flex justify-center
+    item-center overflow-hidden rounded-4xl"
+      >
+        <img
+          src={userData?.assistantImage}
+          alt=""
+          className="h-full
+    object-cover"
+        />
+      </div>
+      <h1 className="text-white text-[18px] font-semibold">
+        I'm {userData?.assitantName}
+      </h1>
+      {!aiText && <img src ={userImg} alt="" className="w-[200px]"/>}
+      {aiText && <img src ={aiImg} alt="" className="w-[200px]"/>}
+
+      <h1 className="text-white text-[18px] font-semibold
+      text-wrap">{userText?userText:aiText?aiText:null}</h1>
+    </div>
+  );
+};
+
+export default Home;
