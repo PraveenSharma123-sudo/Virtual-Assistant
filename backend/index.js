@@ -62,8 +62,8 @@ app.post("/api/auth/signup", async (req, res) => {
       user,
     });
   } catch (error) {
-    console.error("Signup error:", error);
-    return res.status(500).json({ message: Signup error: ${error.message} });
+    
+    return res.status(500).json({ message: "Signup error:" });
   }
 });
 app.use("/api/user",userRouter)
