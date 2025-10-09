@@ -19,7 +19,7 @@ const port=process.env.PORT || 5000
 app.use(express.json())
 app.use(cookieParser())
 // app.use("/api/auth",authRouter)
-app.post("/api/auth", async (req, res) => {
+app.use("/api/auth", async (req, res) => {
    const { name, email, password } = req.body;
    res.send( {name,email,passsword})
   // try {
