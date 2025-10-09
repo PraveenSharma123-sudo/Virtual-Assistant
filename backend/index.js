@@ -83,7 +83,7 @@ import User from "./models/user.model.js"; // check model path & name
 const app = express();
 
 // CORS: allow your frontend origin(s)
-const FRONTEND = process.env.FRONTEND_URL || "https://virtualassistant-a040.onrender.com";
+const FRONTEND ="https://virtualassistant-a040.onrender.com";
 
 app.use(
   cors({
