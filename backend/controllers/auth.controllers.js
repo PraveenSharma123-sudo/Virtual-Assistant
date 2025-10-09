@@ -3,7 +3,7 @@ import User from "../models/user.model.js"
 import bcrypt from "bcryptjs"
 export const signUp=async (req,res)=>{
 try {
-    // const {name,email,password}=req.body
+    const {name,email,password}=req.body
 
     // const existEmail=await User.findOne({email})
     // if(existEmail){
@@ -15,9 +15,9 @@ try {
 
     // const hashedPassword=await bcrypt.hash(password,10)
 
-    // const user=await User.create({
-    //     name,password:hashedPassword,email
-    // })
+    const user=await User.create({
+        name,password:hashedPassword,email
+    })
 
     // const token=await genToken(user._id)
 
@@ -27,7 +27,7 @@ try {
     //    sameSite:"None",
     //    secure:true
     // })
-const user = req.body;
+// const user = req.body;
     return res.status(201).json(user)
 
 } catch (error) {
