@@ -150,7 +150,7 @@ app.post("/api/auth/signup", async (req, res) => {
 
     return res.status(201).json({ message: "User registered", user: userSafe });
   } catch (error) {
-    console.error("Signup error:", error);
+    // console.error("Signup error:", error);
     return res.status(500).json({ message: "Signup error", error: error.message });
   }
 });
