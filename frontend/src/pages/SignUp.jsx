@@ -133,7 +133,7 @@ function SignUp() {
       // navigate to customize after signup
       navigate("/customize");
     } catch (error) {
-      console.error("Signup error:", error);
+      // console.error("Signup error:", error);
       setUserData(null);
       setLoading(false);
 
