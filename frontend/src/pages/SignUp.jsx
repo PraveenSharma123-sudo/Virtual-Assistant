@@ -27,6 +27,7 @@ const handleSignUp = async(e)=>{
     let result = await axios.post(`https://virtualassistant-backend-7rl0.onrender.com/api/auth/signup`,{
       name,email,password
     },{withCredentials:true})
+    console.log("Server result",result)
     setUserData(result.data)
     setLoading(false)
     navigate("/customize")
