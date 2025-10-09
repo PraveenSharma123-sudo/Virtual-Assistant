@@ -24,7 +24,7 @@ const handleSignUp = async(e)=>{
   setLoading(true)
   try{
     console.log({name,email,password})
-    let result = await axios.post(`https://virtualassistant-backend-7rl0.onrender.com/api/auth`,{
+    let result = await axios.post(`https://virtualassistant-backend-7rl0.onrender.com/api/auth/signup`,{
       name,email,password
     },{withCredentials:true})
     console.log("Server result",result)
